@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vintage-image-test · jsDelivr URL 목록</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;margin:0;padding:20px;background:#f7f7fa;color:#1c1b1f}
+  h1{font-size:18px;margin:0 0 4px}
+  p.note{font-size:13px;color:#666;margin:0 0 14px}
+  .bar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  button{font-size:14px;padding:10px 14px;border-radius:10px;border:1px solid #d0d0dc;background:#fff;cursor:pointer}
+  button.primary{background:#111;color:#fff;border-color:#111}
+  textarea{width:100%;height:160px;font-size:13px;padding:10px;border-radius:10px;border:1px solid #d0d0dc;box-sizing:border-box;background:#fff}
+  .list{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e3e4ed;border-radius:12px;padding:10px}
+  .row img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none;background:#eee}
+  .row .name{font-size:13px;font-weight:600;word-break:break-all}
+  .row .u{font-size:11px;color:#777;word-break:break-all}
+  .row button{margin-left:auto;flex:none}
+  #status{font-size:12px;color:#888}
+</style>
+</head>
+<body>
+<h1>vintage-image-test · URL 목록</h1>
+<p class="note">ChatGPT에 붙여넣을 jsDelivr URL 목록입니다. 이미지를 레포에 올리면 이 페이지를 새로고침하면 반영돼요.</p>
+<div class="bar">
+  <button class="primary" onclick="copyAll()">전체 URL 복사</button>
+  <span id="status">불러오는 중…</span>
+</div>
+<textarea id="urls" readonly></textarea>
+<div class="list" id="list"></div>
+<script>
+const OWNER='seojj329-alt', REPO='vintage-image-test', BRANCH='main';
+const BASE='https://cdn.jsdelivr.net/gh/'+OWNER+'/'+REPO+'@'+BRANCH+'/';
+async function load(){
+  const r = await fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/?ref='+BRANCH);
+  const items = await r.json();
+  const imgs = items.filter(x => x.type==='file' && /\.(jpe?g|png|webp|gif)$/i.test(x.name))
+                    .sort((a,b)=>a.name.localeCompare(b.name));
+  const urls = imgs.map(x => BASE + encodeURIComponent(x.name));
+  document.getElementById('urls').value = urls.join('\n');
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  imgs.forEach((x,i)=>{
+    const d = document.createElement('div'); d.className='row';
+    d.innerHTML = '<img src="'+urls[i]+'" alt="'+x.name+'">'
+      + '<div><div class="name">'+x.name+'</div><div class="u">'+urls[i]+'</div></div>'
+      + '<button onclick="copyOne('+i+')">복사</button>';
+    list.appendChild(d);
+  });
+  document.getElementById('status').textContent = imgs.length + '개 이미지';
+  window._urls = urls;
+}
+async function copyAll(){
+  try { await navigator.clipboard.writeText(document.getElementById('urls').value); document.getElementById('status').textContent='전체 URL 복사됨 ✓'; }
+  catch(e){ document.getElementById('urls').select(); document.execCommand('copy'); document.getElementById('status').textContent='복사됨 ✓'; }
+}
+async function copyOne(i){
+  try { await navigator.clipboard.writeText(window._urls[i]); } catch(e){}
+  document.getElementById('status').textContent='복사됨 ✓';
+}
+load();
+</script>
+</body>
+</html>
+HTMLEOF && cd /tmp/vitage2 && git add index.html && git -c user.name='arachne-dev' -c user.email='arachne-dev@users.noreply.github.com' commit -m 'Add URL list page for ChatGPT links' 2>&1 | tail -2 && git push 2>&1 | tail -2 && echo PUSHED
