@@ -24,5 +24,3 @@ jobs:
           git add urls.txt
           git diff --cached --quiet || git commit -m "Update urls.txt"
           git push
-
-WEOF && printf '%s\n' 'https://cdn.jsdelivr.net/gh/seojj329-alt/vintage-image-test@main/shirtdigging1.jpeg' > /tmp/vitage2/urls.txt && cd /tmp/vitage2 && git add .github urls.txt && git -c user.name='arachne-dev' -c user.email='arachne-dev@users.noreply.github.com' commit -m 'Add auto urls.txt workflow + initial urls list' 2>&1 | tail -2 && git push 2>&1 | tail -2 && echo DONE
