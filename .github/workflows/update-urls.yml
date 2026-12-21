@@ -1,0 +1,28 @@
+name: update-urls
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate urls.txt
+        run: |
+          set -e
+          : > urls.txt
+          for f in $(ls -1 | grep -Ei '\.(jpe?g|png|webp|gif)$' | sort); do
+            echo "https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/${f}" >> urls.txt
+          done
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add urls.txt
+          git diff --cached --quiet || git commit -m "Update urls.txt"
+          git push
+
+WEOF && printf '%s\n' 'https://cdn.jsdelivr.net/gh/seojj329-alt/vintage-image-test@main/shirtdigging1.jpeg' > /tmp/vitage2/urls.txt && cd /tmp/vitage2 && git add .github urls.txt && git -c user.name='arachne-dev' -c user.email='arachne-dev@users.noreply.github.com' commit -m 'Add auto urls.txt workflow + initial urls list' 2>&1 | tail -2 && git push 2>&1 | tail -2 && echo DONE
